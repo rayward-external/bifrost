@@ -354,7 +354,19 @@ jobs:
       needs.check-skip.outputs.skip-core-test != 'true' &&
       needs.detect-changes.outputs.core-needs-release == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # Fork fix (2026-11-30): bumped 90->180. Upstream's 90-minute budget is
+    # calibrated for its own builder-8-32 runner; this fork runs ubuntu-latest
+    # (see the runs-on fork patches). Previously masked because the harness's
+    # server never finished booting (weaviate connection refused) and the
+    # "Run core tests" step fast-failed in ~6 minutes. Today's sync added the
+    # "Start Weaviate" step above, which fixes that boot failure, so the
+    # harness now actually runs to completion against all 8911 cases (still
+    # failing most of them for lack of fork provider secrets, per the
+    # continue-on-error quarantine below) and needs ~93+ minutes on this
+    # weaker runner -- it was observed hitting this exact 90-minute wall twice
+    # (runs 46117712798 cancelled at 78min/92% done, then again at exactly
+    # 90m26s on a clean rerun with no code change). See fork-patches.txt.
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:

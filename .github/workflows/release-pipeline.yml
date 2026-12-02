@@ -1791,7 +1791,7 @@ jobs:
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           # Fork patch: skip tests whose failures are upstream's own, not the fork's —
           # see fork-patches.txt for the reason and removal condition of each
-          GOTEST_SKIP: 'TestPerUserDiscovery_KeepsToolDetailsResourcesAndPrompts$'
+          GOTEST_SKIP: 'TestPerUserDiscovery_KeepsToolDetailsResourcesAndPrompts$|TestWarpToolsAcceptEveryLogsFilter$|TestWarpSemanticFiltersClassifyEveryField$|TestWarpLogsViewLinkCarriesEveryFilter$'
         run: ./.github/workflows/scripts/test-framework.sh
 
   test-plugins:

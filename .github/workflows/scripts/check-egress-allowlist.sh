@@ -235,6 +235,7 @@ NOT_DIALLED_HOSTS = {
     "runware.ai": "doc link in a test case description (runware image-task long-running-sync-request test, linking Runware's own task-polling docs) - the real Runware endpoint Bifrost dials is api.runware.ai, already allowlisted separately",
     "docs.x.ai": "doc link in a folder description",
     "schema.getpostman.com": "Postman collection schema declaration, not fetched at run time",
+    "cdn.jsdelivr.net": "385.13 vertex/gpt-6.2-sol /v1/responses PDF input_file from a URL - vertex openai responses: file_url is forwarded verbatim into the Gemini Interactions API request item's URI field (core/providers/gemini/interactions.go), never fetched by Bifrost itself; Vertex/Gemini dereferences it server-side, same pattern as mcp.deepwiki.com/does-not-exist-h150.invalid",
     # Identifiers that merely look like endpoints.
     "s3.amazonaws.com": "XML namespace URI in a ListBucketResult document; namespaces are names, not fetches",
     "www.googleapis.com": "the cloud-platform OAuth SCOPE string; the token exchange itself goes to oauth2.googleapis.com",

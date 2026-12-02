@@ -18,6 +18,7 @@
     "typescript": "5.9.3"
   },
   "overrides": {
+    "cross-spawn": "7.1.2",
     "fast-uri": "3.1.9",
     "hono": "4.13.16",
     "@hono/node-server": "2.1.6",

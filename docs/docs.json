@@ -729,7 +729,8 @@
               "integrations/vector-databases/weaviate",
               "integrations/vector-databases/redis",
               "integrations/vector-databases/qdrant",
-              "integrations/vector-databases/pinecone"
+              "integrations/vector-databases/pinecone",
+              "integrations/vector-databases/pgvector"
             ]
           }
         ]
@@ -2554,6 +2555,7 @@
             "item": "Helm",
             "icon": "box",
             "pages": [
+              "changelogs/helm-v2.1.51",
               "changelogs/helm-v2.1.50",
               "changelogs/helm-v2.1.49",
               "changelogs/helm-v2.1.48",

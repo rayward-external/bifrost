@@ -93,9 +93,14 @@ echo "✅ Framework build validation successful"
 # REAL regression fails BOTH attempts and correctly reds the run: this hides
 # flakes, never bugs.
 echo "🧪 Running framework tests with coverage..."
-if ! go test --race -timeout 30m -coverprofile=coverage.txt -coverpkg=./... ./...; then
+go_test_args=(--race -timeout 30m -coverprofile=coverage.txt -coverpkg=./...)
+# Fork patch: skip upstream-broken tests named via GOTEST_SKIP (see fork-patches.txt)
+if [ -n "${GOTEST_SKIP:-}" ]; then
+  go_test_args+=(-skip "$GOTEST_SKIP")
+fi
+if ! go test "${go_test_args[@]}" ./...; then
   echo "⚠️ Framework tests failed once; retrying once (flake guard)..."
-  go test --race -timeout 30m -coverprofile=coverage.txt -coverpkg=./... ./...
+  go test "${go_test_args[@]}" ./...
 fi
 
 # Upload coverage to Codecov

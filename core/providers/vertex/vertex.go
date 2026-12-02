@@ -1585,6 +1585,8 @@ func (provider *VertexProvider) Responses(ctx *schemas.BifrostContext, key schem
 		}
 
 		return response, nil
+	} else if isOpenAIPublisherModel(ctx, request.Model) {
+		return provider.openAIPublisherResponses(ctx, key, request)
 	} else {
 		chatResponse, err := provider.ChatCompletion(ctx, key, request.ToChatRequest())
 		if err != nil {
@@ -1784,6 +1786,8 @@ func (provider *VertexProvider) ResponsesStream(ctx *schemas.BifrostContext, pos
 			provider.logger,
 			postHookSpanFinalizer,
 		)
+	} else if isOpenAIPublisherModel(ctx, request.Model) {
+		return provider.openAIPublisherResponsesStream(ctx, postHookRunner, postHookSpanFinalizer, key, request)
 	} else {
 		ctx.SetValue(schemas.BifrostContextKeyIsResponsesToChatCompletionFallback, true)
 		return provider.ChatCompletionStream(
@@ -1811,15 +1815,20 @@ func (provider *VertexProvider) Embedding(ctx *schemas.BifrostContext, key schem
 	}
 
 	isGeminiEmbedding2Request := isVertexGeminiEmbeddingModel(request.Model)
+	isGeminiBatchEmbedRequest := isGeminiEmbedding2Request && len(request.Input) > 1
 	isNativeMultimodalRequest := isVertexNativeMultimodalEmbeddingModel(request.Model)
 
 	// Branch before the call so each converter keeps its concrete body type.
 	var jsonBody []byte
 	var bifrostErr *schemas.BifrostError
 	switch {
+	case isGeminiBatchEmbedRequest:
+		jsonBody, bifrostErr = providerUtils.CheckContextAndGetRequestBody(ctx, request, func() (*VertexGeminiBatchEmbeddingRequest, error) {
+			return ToVertexGeminiBatchEmbeddingRequest(ctx, request)
+		})
 	case isGeminiEmbedding2Request:
 		jsonBody, bifrostErr = providerUtils.CheckContextAndGetRequestBody(ctx, request, func() (*VertexGeminiEmbeddingRequest, error) {
-			return ToVertexGeminiEmbeddingRequest(request)
+			return ToVertexGeminiEmbeddingRequest(ctx, request)
 		})
 	case isNativeMultimodalRequest:
 		jsonBody, bifrostErr = providerUtils.CheckContextAndGetRequestBody(ctx, request, func() (*VertexEmbeddingRequest, error) {
@@ -1845,9 +1854,12 @@ func (provider *VertexProvider) Embedding(ctx *schemas.BifrostContext, key schem
 		return nil, providerUtils.NewConfigurationError("project number is not set for fine-tuned models")
 	}
 
-	// Gemini embedding models use :embedContent; all others (text + native multimodal) use :predict.
+	// Gemini embedding models use :embedContent for single embeddings and
+	// :batchEmbedContents for several inputs, all others use :predict.
 	endpointSuffix := ":predict"
-	if isGeminiEmbedding2Request {
+	if isGeminiBatchEmbedRequest {
+		endpointSuffix = ":batchEmbedContents"
+	} else if isGeminiEmbedding2Request {
 		endpointSuffix = ":embedContent"
 	}
 	completeURL := getCompleteURLForGeminiEndpoint(request.Model, region, projectID, projectNumber, endpointSuffix)
@@ -4905,8 +4917,11 @@ func (provider *VertexProvider) ModelRetrieve(ctx *schemas.BifrostContext, key s
 	return nil, providerUtils.NewUnsupportedOperationError(schemas.ModelRetrieveRequest, provider.GetProviderKey())
 }
 
-// Compaction is not supported by the Vertex provider.
+// Compaction is served for openai publisher models only; Gemini and Claude have no compact endpoint on Vertex.
 func (provider *VertexProvider) Compaction(ctx *schemas.BifrostContext, key schemas.Key, request *schemas.BifrostCompactionRequest) (*schemas.BifrostCompactionResponse, *schemas.BifrostError) {
+	if request != nil && isOpenAIPublisherModel(ctx, request.Model) {
+		return provider.openAIPublisherCompaction(ctx, key, request)
+	}
 	return nil, providerUtils.NewUnsupportedOperationError(schemas.CompactionRequest, provider.GetProviderKey())
 }
 

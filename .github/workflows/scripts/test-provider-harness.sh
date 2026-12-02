@@ -139,15 +139,46 @@ item_failure_count() {
 # USE_INFISICAL=0 makes the Makefile's EXPOSE_ENV fall through to ./.env, which
 # does not exist on a runner - so it is a no-op and newman inherits the job's
 # environment, i.e. the GitHub Actions secrets, directly.
+#
+# Each attempt is wrapped in `timeout`: a genuinely stuck item (a provider call
+# that never times out client-side) must not be able to consume the entire
+# job's timeout-minutes budget silently. Without this, a single hung item in a
+# RERUN_FAILED pass runs past the job's own timeout, which force-cancels the
+# whole job and skips this step's `continue-on-error` entirely - turning a
+# designed-for "fail fast, mask via continue-on-error" path into a hard
+# cancellation (observed 2026-12-02: a retry attempt stalled at 7141/7156 with
+# zero progress for the rest of the job's 90-minute budget). The full sweep
+# measured ~25-35m across two runs; a RERUN_FAILED pass re-runs only a handful
+# of items and should take a fraction of that - 30m/15m leaves headroom below
+# the job's 90m ceiling across the initial attempt plus RERUN_ATTEMPTS retries.
+#
+# `-k 30` (kill-after) is required, not optional: plain `timeout Nm CMD` only
+# sends SIGTERM at the deadline and then waits indefinitely for CMD to exit -
+# if a hung provider call is blocked on I/O with no SIGTERM handler that can
+# actually unwind it, the bare TERM is never acted on and timeout provides no
+# bound at all (observed 2026-12-02: a 25m timeout did not stop an attempt
+# that ran ~35m). -k 30 escalates to SIGKILL 30s after the TERM if the
+# process group is still alive, which cannot be ignored. GNU timeout puts CMD
+# in its own process group by default (no --foreground here), so the signal
+# reaches PARALLEL=1's backgrounded per-provider newman workers too, not just
+# the top-level `make`. The `pkill -9 -f run-provider-harness-test` cleanup
+# after a bad return code is a second-layer guard in case anything escaped
+# the group (e.g. a double-forked child) and would otherwise linger into the
+# next attempt and skew its item_failure_count.
 run_harness() {
   local rerun="$1" rc=0
-  make run-provider-harness-test \
+  local budget_min=30
+  [ -n "$rerun" ] && budget_min=15
+  timeout -k 30 "${budget_min}m" make run-provider-harness-test \
     CI=1 \
     USE_INFISICAL=0 \
     PARALLEL=1 \
     BASE_URL="$BASE_URL" \
     APP_DIR="$APP_DIR_REL" \
     ${rerun:+RERUN_FAILED=1} || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    pkill -9 -f 'run-provider-harness-test|newman' 2>/dev/null || true
+  fi
   return $rc
 }
 

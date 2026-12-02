@@ -1145,6 +1145,8 @@ func TestValidateConfigSchema_MCPClientConfig_ClientCredentialsBlock(t *testing.
 		{"secret with key_id", `"client_id": "svc", "client_secret": "s", "key_id": "k1"`, false},
 		{"secret with assertion_audience", `"client_id": "svc", "client_secret": "s", "assertion_audience": "https://as.example.com"`, false},
 		{"key with auth_method", `"client_id": "svc", "private_key": "pem", "auth_method": "client_secret_post"`, false},
+		{"secret with audience", `"client_id": "svc", "client_secret": "s", "audience": "https://api.example.com"`, true},
+		{"key with audience", `"client_id": "svc", "private_key": "pem", "audience": "https://api.example.com"`, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			config := `{"mcp": {"client_configs": [{"name": "cc", "connection_type": "http", "connection_string": "https://mcp.example.com/mcp", ` +
@@ -4355,6 +4357,7 @@ func TestSchemaVectorStoreTypes(t *testing.T) {
 		vectorstore.VectorStoreTypeQdrant:   "qdrant_config",
 		vectorstore.VectorStoreTypePinecone: "pinecone_config",
 		vectorstore.VectorStoreTypeChromem:  "chromem_config",
+		vectorstore.VectorStoreTypePgVector: "pgvector_config",
 	}
 
 	schema := loadSchema(t)
@@ -4406,6 +4409,7 @@ func TestSchemaVectorStoreTypes(t *testing.T) {
 			"qdrant":   `{"vector_store": {"enabled": true, "type": "qdrant", "config": {"host": "localhost"}}}`,
 			"pinecone": `{"vector_store": {"enabled": true, "type": "pinecone", "config": {"api_key": "k", "index_host": "h"}}}`,
 			"chromem":  `{"vector_store": {"enabled": true, "type": "chromem", "config": {"path": "/app/data/chromem"}}}`,
+			"pgvector": `{"vector_store": {"enabled": true, "type": "pgvector", "config": {"host": "localhost", "port": "5432", "user": "bifrost", "password": "p", "db_name": "bifrost", "ssl_mode": "disable"}}}`,
 		}
 		for name, config := range valid {
 			if err := validateConfig(t, compiled, config); err != nil {
@@ -4425,6 +4429,12 @@ func TestSchemaVectorStoreTypes(t *testing.T) {
 			"chromem with a redis config":   `{"vector_store": {"enabled": true, "type": "chromem", "config": {"addr": "localhost:6379"}}}`,
 			"weaviate with an empty config": `{"vector_store": {"enabled": true, "type": "weaviate", "config": {}}}`,
 			"pinecone with an empty config": `{"vector_store": {"enabled": true, "type": "pinecone", "config": {}}}`,
+			// pgvector_config takes the connection fields the stores share, but
+			// not the logs store's materialized-view and migration settings.
+			"pgvector with a redis config":    `{"vector_store": {"enabled": true, "type": "pgvector", "config": {"addr": "localhost:6379"}}}`,
+			"pgvector with an empty config":   `{"vector_store": {"enabled": true, "type": "pgvector", "config": {}}}`,
+			"pgvector with a logs-only field": `{"vector_store": {"enabled": true, "type": "pgvector", "config": {"host": "localhost", "port": "5432", "user": "bifrost", "password": "p", "db_name": "bifrost", "ssl_mode": "disable", "matview_refresh_interval": "1m"}}}`,
+			"redis with a pgvector config":    `{"vector_store": {"enabled": true, "type": "redis", "config": {"host": "localhost", "port": "5432", "user": "bifrost", "password": "p", "db_name": "bifrost", "ssl_mode": "disable"}}}`,
 		}
 		for name, config := range mismatched {
 			if err := validateConfig(t, compiled, config); err == nil {
@@ -4439,7 +4449,7 @@ func TestSchemaVectorStoreTypes(t *testing.T) {
 	t.Run("service-backed types require a config block", func(t *testing.T) {
 		compiled := compileSchema(t)
 
-		for _, storeType := range []string{"weaviate", "redis", "qdrant", "pinecone"} {
+		for _, storeType := range []string{"weaviate", "redis", "qdrant", "pinecone", "pgvector"} {
 			omitted := `{"vector_store": {"enabled": true, "type": "` + storeType + `"}}`
 			if err := validateConfig(t, compiled, omitted); err == nil {
 				t.Errorf("%s with no config block must be rejected: it has no endpoint to dial", storeType)

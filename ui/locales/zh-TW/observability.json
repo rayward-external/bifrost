@@ -142,6 +142,10 @@
 			"noData": "該時間段內暫無{{dimension}}用量資料。",
 			"attributedTooltipShort": "歸因：一條請求會計入其所屬的每個{{dimension}}，因此可能超過實際請求數。",
 			"attributedTooltipLong": "一條請求會計入其所屬的每個{{dimension}}，因此可能超過總請求數。",
+			"groupBy": "分組方式",
+			"groupByModel": "模型",
+			"groupByModelProvider": "模型 + 供應商",
+			"servedBy": "服務供應商：{{providers}}",
 			"newBadge": "新增",
 			"requestsCount_other": "{{formattedCount}} 個請求"
 		},
@@ -821,6 +825,7 @@
 	"relayLogs": {
 		"jobReasons": {
 			"relay_job_row_missing": "結算列在扣款前已被刪除",
+			"relay_job_relay_deleted": "作業完成前中繼已被刪除或無法載入",
 			"relay_job_no_usage": "最終回覆中沒有可計價的用量",
 			"relay_job_rejected": "上游拒絕了作業 ID",
 			"relay_job_access_denied": "上游拒絕存取該作業",
@@ -852,6 +857,7 @@
 		},
 		"columns": {
 			"startsJob": "啟動作業 {{id}}",
+			"jobUntracked": "作業未追蹤",
 			"jobUnpriced": "未計價：{{reason}}",
 			"jobFailed": "失敗：{{status}}",
 			"jobBadge": "作業",
@@ -898,6 +904,7 @@
 			"jobNotSettled": "尚未結算",
 			"jobSettlementFailed": "無法檢查結算。",
 			"jobSettlement": "作業結算",
+			"jobUntracked": "作業未追蹤",
 			"costUnpriced": "未計價",
 			"unpricedBody": "Bifrost 無法為此作業計價，因此其費用未知，作業本身未扣款。啟動呼叫保留其自身的扣款。",
 			"unpricedTitle": "未計價的作業",
@@ -931,7 +938,6 @@
 			"tokensNotPricedValue": "輸入 {{input}} / 輸出 {{output}}",
 			"matchedRoute": "符合的路由",
 			"parentLog": "父日誌",
-			"jobPolls": "狀態查詢嘗試次數",
 			"jobLastStatus": "最後的作業狀態",
 			"jobLastHttpStatus": "最後一次輪詢的 HTTP 狀態",
 			"jobSettledAt": "結算時間",

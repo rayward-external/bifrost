@@ -6,8 +6,8 @@ require (
 	github.com/blevesearch/go-porterstemmer v1.0.3
 	github.com/google/cel-go v0.30.0
 	github.com/google/uuid v1.6.0
-	github.com/maximhq/bifrost/core v1.17.0
-	github.com/maximhq/bifrost/framework v1.14.0
+	github.com/maximhq/bifrost/core v1.18.0
+	github.com/maximhq/bifrost/framework v1.15.0
 	github.com/stretchr/testify v1.12.1
 	github.com/tidwall/gjson v1.18.0
 	github.com/valyala/fasthttp v1.74.0
@@ -179,4 +179,4 @@ require (
 	gorm.io/driver/sqlite v1.6.0 // indirect
 )
 
-replace github.com/mark3labs/mcp-go => github.com/maximhq/mcp-go v0.0.0-20261102181017-b7da3bc145a1
+replace github.com/mark3labs/mcp-go => github.com/maximhq/mcp-go v0.0.0-20261201222051-03f9d89f8289

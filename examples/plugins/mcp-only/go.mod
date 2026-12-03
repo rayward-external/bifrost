@@ -11,9 +11,9 @@ require (
 	github.com/bytedance/sonic v1.15.3-0.20260730064818-2a36d6da63e2 // indirect
 	github.com/bytedance/sonic/loader v0.5.2 // indirect
 	github.com/cloudwego/base64x v0.1.6 // indirect
-	github.com/google/jsonschema-go v0.4.2 // indirect
+	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/klauspost/compress v1.20.2 // indirect
+	github.com/klauspost/compress v1.20.3 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/mark3labs/mcp-go v1.5.0 // indirect
 	github.com/molecule-man/go-brrr v1.0.1 // indirect
@@ -33,4 +33,4 @@ require (
 	golang.org/x/text v0.43.0 // indirect
 )
 
-replace github.com/mark3labs/mcp-go => github.com/maximhq/mcp-go v0.0.0-20261102181017-b7da3bc145a1
+replace github.com/mark3labs/mcp-go => github.com/maximhq/mcp-go v0.0.0-20261201222051-03f9d89f8289

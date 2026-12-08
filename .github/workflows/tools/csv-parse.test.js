@@ -45,13 +45,20 @@ test('malformed CSV still returns a parser error through the callback', async ()
   });
 });
 
-test('CI dependency tree excludes the unpatched node-forge and braces packages', () => {
+test('CI dependency tree excludes the unpatched braces package', () => {
   const lock = JSON.parse(readFileSync(join(__dirname, 'package-lock.json'), 'utf8'));
-  for (const name of ['node-forge', 'braces']) {
-    assert.equal(Object.entries(lock.packages).some(([path, entry]) =>
-      path.endsWith(`node_modules/${name}`) && !entry.link), false,
-      `${name} must be replaced rather than installed from the registry`);
-  }
+  assert.equal(Object.entries(lock.packages).some(([path, entry]) =>
+    path.endsWith('node_modules/braces') && !entry.link), false,
+    'braces must be replaced rather than installed from the registry');
+});
+
+test('node-forge resolves to a release patched against GHSA-86w9-cpqp-85rv', () => {
+  const lock = JSON.parse(readFileSync(join(__dirname, 'package-lock.json'), 'utf8'));
+  const entry = lock.packages['node_modules/node-forge'];
+  assert.ok(entry, 'node-forge must be installed');
+  const [major, minor, patch] = entry.version.split('.').map(Number);
+  const fixed = major > 1 || (major === 1 && (minor > 4 || (minor === 4 && patch >= 1)));
+  assert.ok(fixed, `node-forge@${entry.version} predates the 1.4.1 fix`);
 });
 
 test('reporter glob helpers preserve exclusions, brace patterns, and matching options', () => {

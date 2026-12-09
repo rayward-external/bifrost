@@ -137,6 +137,10 @@ type HybridLogStore struct {
 	// that failed; see noteUnconfirmedInserts.
 	unconfirmedMu sync.Mutex
 	unconfirmed   map[string]struct{}
+
+	// sanitizer rewrites every object-storage payload just before Put (secret
+	// redaction, attachment stripping); nil when unconfigured. Fork feature (#1068).
+	sanitizer *payloadSanitizer
 }
 
 type scopedDBLogStore interface {

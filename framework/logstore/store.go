@@ -373,6 +373,7 @@ func NewLogStore(ctx context.Context, config *Config, logger schemas.Logger) (Lo
 			return nil, peerErr
 		}
 		hybrid := newHybridLogStore(inner, objStore, config.ObjectStorage.GetPrefix(), logger, config.ObjectStorageExcludeFields, config.ObjectStorageExcludeRequestTypes)
+		hybrid.sanitizer = sanitizer
 		hybrid.id = config.ObjectStorage.ID
 		hybrid.setObjectFormat(config.ObjectStorage.ResolvedFormat(), config.ObjectStorage.ResolvedCompression())
 		hybrid.singleFormat = config.ObjectStorage.Type == objectstore.StoreTypeGCS // gcs rejects parquet, so no object is ever in the other format

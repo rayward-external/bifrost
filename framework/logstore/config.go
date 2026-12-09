@@ -28,6 +28,9 @@ type Config struct {
 	ObjectStoragePeers  []*objectstore.Config `json:"object_storage_peers,omitempty"`
 	CaptureClientIP     bool                  `json:"capture_client_ip,omitempty"`     // records client_ip on LLM, MCP and relay logs; off by default
 	ObjectStorageRoutes []ObjectStorageRoute  `json:"object_storage_routes,omitempty"` // extra buckets that copy matching logs
+	// ObjectStorageSanitize rewrites every payload immediately before it is written
+	// to object storage (secret redaction, attachment stripping). Fork feature (#1068).
+	ObjectStorageSanitize *ObjectStorageSanitizeConfig `json:"object_storage_sanitize,omitempty"`
 }
 
 // ObjectStorageRoute names a bucket that receives a copy of the complete
@@ -147,17 +150,18 @@ func (c *WriterConfig) WithDefaults() WriterConfig {
 func (c *Config) UnmarshalJSON(data []byte) error {
 	// First, unmarshal into a temporary struct to get the basic fields
 	type TempConfig struct {
-		Enabled                          bool                  `json:"enabled"`
-		Type                             LogStoreType          `json:"type"`
-		Config                           json.RawMessage       `json:"config"` // Keep as raw JSON
-		RetentionDays                    int                   `json:"retention_days"`
-		Writer                           *WriterConfig         `json:"writer,omitempty"`
-		ObjectStorage                    *objectstore.Config   `json:"object_storage,omitempty"`
-		ObjectStorageExcludeFields       []string              `json:"object_storage_exclude_fields,omitempty"`
-		ObjectStorageExcludeRequestTypes []string              `json:"object_storage_exclude_request_types,omitempty"`
-		ObjectStoragePeers               []*objectstore.Config `json:"object_storage_peers,omitempty"`
-		CaptureClientIP                  bool                  `json:"capture_client_ip,omitempty"`
-		ObjectStorageRoutes              []ObjectStorageRoute  `json:"object_storage_routes,omitempty"`
+		Enabled                          bool                         `json:"enabled"`
+		Type                             LogStoreType                 `json:"type"`
+		Config                           json.RawMessage              `json:"config"` // Keep as raw JSON
+		RetentionDays                    int                          `json:"retention_days"`
+		Writer                           *WriterConfig                `json:"writer,omitempty"`
+		ObjectStorage                    *objectstore.Config          `json:"object_storage,omitempty"`
+		ObjectStorageExcludeFields       []string                     `json:"object_storage_exclude_fields,omitempty"`
+		ObjectStorageExcludeRequestTypes []string                     `json:"object_storage_exclude_request_types,omitempty"`
+		ObjectStoragePeers               []*objectstore.Config        `json:"object_storage_peers,omitempty"`
+		CaptureClientIP                  bool                         `json:"capture_client_ip,omitempty"`
+		ObjectStorageRoutes              []ObjectStorageRoute         `json:"object_storage_routes,omitempty"`
+		ObjectStorageSanitize            *ObjectStorageSanitizeConfig `json:"object_storage_sanitize,omitempty"`
 	}
 
 	var temp TempConfig
@@ -176,6 +180,7 @@ func (c *Config) UnmarshalJSON(data []byte) error {
 	c.ObjectStoragePeers = temp.ObjectStoragePeers
 	c.CaptureClientIP = temp.CaptureClientIP
 	c.ObjectStorageRoutes = temp.ObjectStorageRoutes
+	c.ObjectStorageSanitize = temp.ObjectStorageSanitize
 	if !temp.Enabled {
 		c.Config = nil
 		return nil

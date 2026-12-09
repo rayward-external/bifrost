@@ -421,6 +421,7 @@
                       "integrations/guardrails/repello-argus",
                       "integrations/guardrails/singulr-ai",
                       "integrations/guardrails/noma-security",
+                      "integrations/guardrails/dash-security",
                       "integrations/guardrails/a10"
                     ]
                   }
@@ -704,6 +705,7 @@
               "integrations/guardrails/repello-argus",
               "integrations/guardrails/singulr-ai",
               "integrations/guardrails/noma-security",
+              "integrations/guardrails/dash-security",
               "integrations/guardrails/a10"
             ]
           },
@@ -2124,6 +2126,7 @@
             "item": "Open Source",
             "icon": "rocket",
             "pages": [
+              "changelogs/v2.9.0",
               "changelogs/v2.8.0",
               {
                 "group": "November 2026",
@@ -2374,6 +2377,7 @@
             "item": "Enterprise",
             "icon": "building",
             "pages": [
+              "changelogs/ent-v2.9.0",
               "changelogs/ent-v2.8.0",
               {
                 "group": "November 2026",
@@ -2576,6 +2580,7 @@
             "item": "Helm",
             "icon": "box",
             "pages": [
+              "changelogs/helm-v2.1.53",
               "changelogs/helm-v2.1.52",
               "changelogs/helm-v2.1.51",
               "changelogs/helm-v2.1.50",

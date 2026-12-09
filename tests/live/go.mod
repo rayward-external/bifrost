@@ -3,7 +3,7 @@ module github.com/maximhq/bifrost/tests/live
 go 1.27.4
 
 require (
-	github.com/gorilla/websocket v1.5.3
+	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 	github.com/pion/webrtc/v4 v4.2.9
 	github.com/stretchr/testify v1.12.1
 	github.com/tidwall/gjson v1.18.0

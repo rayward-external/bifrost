@@ -389,7 +389,7 @@ func (h *HybridLogStore) processUpload(work *uploadWork) {
 		clean, err := h.sanitizer.Sanitize(work.payload)
 		if err != nil {
 			h.logger.Warn("objectstore: dropping upload for log %s: %v", work.logID, err)
-			h.droppedUploads.Add(1)
+			h.dropUpload(work)
 			return
 		}
 		work.payload = clean

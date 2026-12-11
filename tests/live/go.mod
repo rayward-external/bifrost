@@ -1,6 +1,6 @@
 module github.com/maximhq/bifrost/tests/live
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
@@ -31,8 +31,8 @@ require (
 	github.com/tidwall/pretty v1.2.0 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/crypto v0.58.1-0.20261009181718-2f1f834330b2 // indirect
-	golang.org/x/net v0.62.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/time v0.14.0 // indirect
 )
